@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.14 (2026-12-29)
 
 - Security advisories: the agent lists the NuGet packages the app was built
   with, from its `.deps.json`, in its application metadata, so DeployAngel can
