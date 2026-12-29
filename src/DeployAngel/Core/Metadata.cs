@@ -12,18 +12,23 @@ namespace DeployAngel.Core;
 ///
 /// Routes, jobs, and schedules come from the integrations in use (sources),
 /// each reporting what it knows. Each source is read on its own, so one that
-/// fails leaves the others' answers in place.
+/// fails leaves the others' answers in place. With Advisories on, it also
+/// lists the app's NuGet packages, named as OSV names them.
 /// </summary>
 internal sealed class Metadata
 {
     private readonly DeployAngelOptions _options;
     private readonly IReadOnlyList<IMetadataSource> _sources;
 
-    public Metadata(DeployAngelOptions options, SourceMap sourceMap, IReadOnlyList<IMetadataSource> sources)
+    private readonly Func<List<PackageInfo>> _packages;
+
+    public Metadata(DeployAngelOptions options, SourceMap sourceMap, IReadOnlyList<IMetadataSource> sources,
+        Func<List<PackageInfo>>? packages = null)
     {
         _options = options;
         SourceMap = sourceMap;
         _sources = sources;
+        _packages = packages ?? Packages.Read;
     }
 
     public SourceMap SourceMap { get; }
@@ -73,6 +78,31 @@ internal sealed class Metadata
         json.Property("count", manifest.Count);
         json.Property("truncated", manifest.Truncated);
         json.EndObject();
+        if (!_options.Advisories) return;
+
+        json.Name("packages");
+        json.StartArray();
+        foreach (var package in PackageList())
+        {
+            json.StartObject();
+            json.Property("ecosystem", "NuGet");
+            json.Property("name", package.Name);
+            json.Property("version", package.Version);
+            json.EndObject();
+        }
+        json.EndArray();
+    }
+
+    private List<PackageInfo> PackageList()
+    {
+        try
+        {
+            return _packages();
+        }
+        catch (Exception)
+        {
+            return new List<PackageInfo>();
+        }
     }
 
     public void WriteFiles(JsonOut json)

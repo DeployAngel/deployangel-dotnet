@@ -153,6 +153,9 @@ doesn't invalidate cached layers, and you build with
   the debug symbols, never file contents) so DeployAngel can tell which
   routes changed in a release. Disable digests with
   `DEPLOYANGEL_FILE_DIGESTS=false`.
+- Once per process: the NuGet packages the app was built with and their
+  versions, from its `.deps.json`, so DeployAngel can match them against
+  security advisories. See [Security advisories](#security-advisories).
 
 It does not send request bodies, parameters, headers, cookies, SQL, logs, or
 user data.
@@ -299,6 +302,18 @@ Declare when it should run, by the same name, with a cron line or words like
 ```csharp
 options.RecurringJobs["nightly import"] = "30 2 * * *";
 ```
+
+## Security advisories
+
+DeployAngel matches the NuGet packages your app was built with against
+published security advisories and lists the ones that affect it on the app's
+Advisories tab and in the weekly report. Unlike the Ruby and Python agents,
+the .NET agent can't tell whether an advisory's vulnerable code runs: .NET
+has no safe way to watch a method at runtime without rewriting compiled code,
+which the agent won't do. So every advisory is listed for you to check.
+
+Turn it off with `DEPLOYANGEL_ADVISORIES=false`, `options.Advisories = false`,
+or `"Advisories": false` in the `DeployAngel` configuration section.
 
 ## Checkpoints
 

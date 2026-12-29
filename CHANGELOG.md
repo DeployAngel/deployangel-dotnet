@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- Security advisories: the agent lists the NuGet packages the app was built
+  with, from its `.deps.json`, in its application metadata, so DeployAngel can
+  match them against security advisories and list the ones that affect it on
+  the app's Advisories tab and in the weekly report. Turn it off with
+  `DEPLOYANGEL_ADVISORIES=false` or `options.Advisories = false` (servers from
+  2026-12-29).
+
 ## 0.1.13 (2026-11-14)
 
 - `deployangel context` says what each clearance outlook means once, after the
