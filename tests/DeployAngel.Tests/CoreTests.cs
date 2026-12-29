@@ -290,3 +290,44 @@ public class OptionsTests
         Assert.False(options.IsIgnoredRoute("POST /status"));
     }
 }
+
+public class PackagesTests
+{
+    [Fact]
+    public void ReadsNuGetPackagesFromDepsFilesLeavingOutProjects()
+    {
+        var dir = Directory.CreateTempSubdirectory().FullName;
+        var app = Path.Combine(dir, "Shop.deps.json");
+        File.WriteAllText(app, """
+            {"libraries": {
+              "Shop/1.0.0": {"type": "project"},
+              "Newtonsoft.Json/13.0.1": {"type": "package", "serviceable": true},
+              "System.Text.Encodings.Web/8.0.0": {"type": "package"},
+              "broken": {"type": "package"}
+            }}
+            """);
+        var other = Path.Combine(dir, "Other.deps.json");
+        File.WriteAllText(other, """{"libraries": {"newtonsoft.json/12.0.0": {"type": "package"}, "Dapper/2.1.35": {"type": "package"}}}""");
+
+        var packages = Packages.Read(string.Join(';', app, Path.Combine(dir, "missing.deps.json"), other));
+
+        Assert.Equal(new[] { ("Dapper", "2.1.35"), ("Newtonsoft.Json", "13.0.1"), ("System.Text.Encodings.Web", "8.0.0") },
+            packages.Select(p => (p.Name, p.Version)));
+    }
+
+    [Fact]
+    public void ReadsNothingFromAMissingOrMalformedFile()
+    {
+        var bad = Path.Combine(Directory.CreateTempSubdirectory().FullName, "bad.deps.json");
+        File.WriteAllText(bad, "{not json");
+
+        Assert.Empty(Packages.Read(bad));
+        Assert.Empty(Packages.Read(null));
+    }
+
+    [Fact]
+    public void FindsThisProcesssOwnPackages()
+    {
+        Assert.Contains(Packages.Read(), p => p.Name.StartsWith("xunit", StringComparison.OrdinalIgnoreCase));
+    }
+}

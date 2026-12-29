@@ -26,6 +26,7 @@ internal static class ConfigurationOptions
         options.SourceRoot = Text(section, "SourceRoot") ?? options.SourceRoot;
         options.FileDigests = DeployAngelOptions.ParseBoolean(section["FileDigests"]) ?? options.FileDigests;
         options.ExceptionMessages = DeployAngelOptions.ParseBoolean(section["ExceptionMessages"]) ?? options.ExceptionMessages;
+        options.Advisories = DeployAngelOptions.ParseBoolean(section["Advisories"]) ?? options.Advisories;
         if (Seconds(section, "FlushInterval") is { } flush) options.FlushInterval = flush;
         if (Seconds(section, "Timeout") is { } timeout) options.Timeout = timeout;
         if (List(section, "Environments") is { Count: > 0 } environments) options.Environments = environments;

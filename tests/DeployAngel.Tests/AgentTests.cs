@@ -206,6 +206,22 @@ public sealed class AgentTests : IDisposable
     }
 
     [Fact]
+    public void ListsNuGetPackagesForAdvisoriesUnlessTurnedOff()
+    {
+        var options = new DeployAngelOptions { Token = "t" };
+        var packages = () => new List<PackageInfo> { new("Newtonsoft.Json", "13.0.1") };
+        NewAgent(options, metadata: new Metadata(options, Maps.ForTests(), Array.Empty<IMetadataSource>(), packages)).SendMetadata();
+
+        var package = Assert.Single(_transport.Metadata()[0].Array("packages"));
+        Assert.Equal(("NuGet", "Newtonsoft.Json", "13.0.1"), (package.Str("ecosystem"), package.Str("name"), package.Str("version")));
+
+        var off = new DeployAngelOptions { Token = "t", Advisories = false };
+        NewAgent(off, metadata: new Metadata(off, Maps.ForTests(), Array.Empty<IMetadataSource>(), packages)).SendMetadata();
+        Assert.False(_transport.Metadata()[1].TryGetProperty("packages", out _));
+        Assert.False(DeployAngelOptions.FromEnvironment(Env.Of(("DEPLOYANGEL_ADVISORIES", "false"))).Advisories);
+    }
+
+    [Fact]
     public void RetriesMetadataUntilItIsAccepted()
     {
         var options = new DeployAngelOptions { Token = "t" };

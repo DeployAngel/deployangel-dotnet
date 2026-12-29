@@ -78,6 +78,13 @@ public sealed class DeployAngelOptions
     /// </summary>
     public bool ExceptionMessages { get; set; } = true;
 
+    /// <summary>
+    /// Whether to send the NuGet packages the app was built with, and their
+    /// versions, so DeployAngel can match them against security advisories
+    /// (DEPLOYANGEL_ADVISORIES).
+    /// </summary>
+    public bool Advisories { get; set; } = true;
+
     /// <summary>Named flows of routes and jobs that must keep working.</summary>
     public IDictionary<string, string[]> CriticalFlows { get; set; } = new Dictionary<string, string[]>();
 
@@ -118,6 +125,7 @@ public sealed class DeployAngelOptions
             SourceRoot = Get("DEPLOYANGEL_SOURCE_ROOT"),
             FileDigests = ParseBoolean(Get("DEPLOYANGEL_FILE_DIGESTS")) != false,
             ExceptionMessages = ParseBoolean(Get("DEPLOYANGEL_EXCEPTION_MESSAGES")) != false,
+            Advisories = ParseBoolean(Get("DEPLOYANGEL_ADVISORIES")) != false,
         };
     }
 
